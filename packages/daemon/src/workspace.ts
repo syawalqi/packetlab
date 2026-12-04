@@ -93,6 +93,22 @@ export interface SavedLabFile {
   topology: TopologyState;
 }
 
+export interface CliHistoryEntry {
+  seq: number;
+  timestamp: string;
+  deviceId: string;
+  deviceName: string;
+  actor: Actor;
+  promptBefore: string;
+  command: string;
+  output: string;
+  error: boolean;
+  mutated: boolean;
+  promptAfter: string;
+}
+
+const MAX_CLI_HISTORY_PER_DEVICE = 200;
+
 export class WorkspaceManager {
   public sessionId = 'default';
   public revision = 1;
@@ -102,6 +118,8 @@ export class WorkspaceManager {
   public sim: NetworkSimulator;
 
   private iosSessions = new Map<string, IosSession>();
+  private cliHistory = new Map<string, CliHistoryEntry[]>();
+  private cliSeq = 0;
   private listeners = new Set<(ev: WorkspaceEvent) => void>();
 
   constructor(initialTopology?: TopologyState) {
@@ -229,6 +247,7 @@ export class WorkspaceManager {
     }
     this.sim = new NetworkSimulator(topo);
     this.iosSessions.clear();
+    this.cliHistory.clear();
     this.filePath = undefined;
     this.dirty = false;
     this.lastGrade = undefined;
@@ -267,6 +286,7 @@ export class WorkspaceManager {
     this.sim = new NetworkSimulator(topo);
     this.sim.convergeRouting();
     this.iosSessions.clear();
+    this.cliHistory.clear();
     this.filePath = asTemplate ? undefined : resolved;
     this.dirty = false;
     this.lastGrade = undefined;
@@ -539,7 +559,42 @@ export class WorkspaceManager {
       ospfNeighbors: dev.ospfNeighbors,
       ospfLsdb: Object.values(dev.ospfLsdb),
       dhcpLeases: dev.dhcpLeases,
+      cliHistory: (this.cliHistory.get(dev.id) ?? []).slice(-50),
     };
+  }
+
+  private recordCliHistory(entry: Omit<CliHistoryEntry, 'seq' | 'timestamp'>): void {
+    const list = this.cliHistory.get(entry.deviceId) ?? [];
+    list.push({
+      ...entry,
+      seq: ++this.cliSeq,
+      timestamp: new Date().toISOString(),
+    });
+    if (list.length > MAX_CLI_HISTORY_PER_DEVICE) {
+      list.splice(0, list.length - MAX_CLI_HISTORY_PER_DEVICE);
+    }
+    this.cliHistory.set(entry.deviceId, list);
+  }
+
+  public getCliHistory(params: { device?: string; limit?: number } = {}): {
+    revision: number;
+    entries: CliHistoryEntry[];
+  } {
+    const limit = Math.max(1, Math.min(200, params.limit ?? 50));
+    if (params.device) {
+      const dev = this.sim.findDevice(params.device);
+      if (!dev) {
+        throw new WorkspaceError('NOT_FOUND', `Device "${params.device}" not found`);
+      }
+      const list = this.cliHistory.get(dev.id) ?? [];
+      return { revision: this.revision, entries: list.slice(-limit) };
+    }
+    const merged: CliHistoryEntry[] = [];
+    for (const list of this.cliHistory.values()) {
+      merged.push(...list);
+    }
+    merged.sort((a, b) => a.seq - b.seq);
+    return { revision: this.revision, entries: merged.slice(-limit) };
   }
 
   public execCli(params: {
@@ -609,10 +664,23 @@ export class WorkspaceManager {
     const allTraces: PacketTraceEvent[] = [];
 
     for (const cmd of params.commands) {
+      const promptBefore = dev.kind === 'pc' ? getPcPrompt(dev) : getIosPrompt(dev, sess);
       const r =
         dev.kind === 'pc'
           ? executePcCommand(this.sim, dev.id, cmd)
           : executeIosCommand(this.sim, sess, cmd);
+      const promptAfter = dev.kind === 'pc' ? getPcPrompt(dev) : getIosPrompt(dev, sess);
+      this.recordCliHistory({
+        deviceId: dev.id,
+        deviceName: dev.name,
+        actor,
+        promptBefore,
+        command: cmd,
+        output: r.output,
+        error: Boolean(r.error),
+        mutated: r.mutated,
+        promptAfter,
+      });
       results.push({ command: cmd, output: r.output, error: r.error });
       if (r.mutated) anyMutated = true;
       if (r.trace && r.trace.length > 0) allTraces.push(...r.trace);
@@ -668,7 +736,20 @@ export class WorkspaceManager {
     }
 
     if (dev.kind === 'pc') {
+      const promptBefore = getPcPrompt(dev);
       const res = executePcCommand(this.sim, dev.id, line);
+      const promptAfter = getPcPrompt(dev);
+      this.recordCliHistory({
+        deviceId: dev.id,
+        deviceName: dev.name,
+        actor: 'human',
+        promptBefore,
+        command: line,
+        output: res.output,
+        error: Boolean(res.error),
+        mutated: res.mutated,
+        promptAfter,
+      });
       if (res.mutated) {
         this.dirty = true;
         this.revision++;
@@ -682,7 +763,7 @@ export class WorkspaceManager {
       }
       return {
         output: res.output,
-        prompt: getPcPrompt(dev),
+        prompt: promptAfter,
         mutated: res.mutated,
         trace: res.trace,
       };
@@ -693,7 +774,20 @@ export class WorkspaceManager {
       sess = createIosSession(dev.id, 'user');
       this.iosSessions.set(dev.id, sess);
     }
+    const promptBefore = getIosPrompt(dev, sess);
     const res = executeIosCommand(this.sim, sess, line);
+    const promptAfter = getIosPrompt(dev, sess);
+    this.recordCliHistory({
+      deviceId: dev.id,
+      deviceName: dev.name,
+      actor: 'human',
+      promptBefore,
+      command: line,
+      output: res.output,
+      error: Boolean(res.error),
+      mutated: res.mutated,
+      promptAfter,
+    });
     if (res.mutated) {
       this.dirty = true;
       this.revision++;
@@ -707,7 +801,7 @@ export class WorkspaceManager {
     }
     return {
       output: res.output,
-      prompt: getIosPrompt(dev, sess),
+      prompt: promptAfter,
       mutated: res.mutated,
       trace: res.trace,
     };

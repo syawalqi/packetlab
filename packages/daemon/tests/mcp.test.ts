@@ -88,6 +88,7 @@ describe('Stdio MCP Server Handshake and Tool Execution', () => {
       'inspect_topology',
       'edit_topology',
       'inspect_device',
+      'get_cli_history',
       'exec_cli',
       'run_probe',
       'set_lab_task',
@@ -170,5 +171,8 @@ describe('Stdio MCP Server Handshake and Tool Execution', () => {
     await rpc(16, 'tools/call', { name: 'open_lab', arguments: { path: savePath } });
     const afterReopen = await rpc(17, 'tools/call', { name: 'inspect_topology', arguments: {} });
     expect((afterReopen.result as { structuredContent: { devices: unknown[] } }).structuredContent.devices).toHaveLength(2);
+
+    const histCall = await rpc(18, 'tools/call', { name: 'get_cli_history', arguments: { device: 'PC1' } });
+    expect(Array.isArray((histCall.result as { structuredContent: { entries: unknown[] } }).structuredContent.entries)).toBe(true);
   });
 });

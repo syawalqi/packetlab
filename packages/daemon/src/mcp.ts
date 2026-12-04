@@ -73,12 +73,23 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: 'inspect_device',
-    description: 'Read live running-config, interfaces (L1/L2 status & L3 IP), VLANs, MAC table, ARP table, RIB, OSPF neighbors, and DHCP leases.',
+    description: 'Read live running-config, interfaces (L1/L2 status & L3 IP), VLANs, MAC table, ARP table, RIB, OSPF neighbors, DHCP leases, and recent CLI history.',
     inputSchema: {
       type: 'object',
       required: ['device'],
       properties: {
         device: { type: 'string', description: 'Device ID or hostname (e.g. "R1", "SW1", "PC1")' },
+      },
+    },
+  },
+  {
+    name: 'get_cli_history',
+    description: 'Read recent CLI commands, prompts, outputs, and errors typed on one device or across all devices.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        device: { type: 'string', description: 'Optional device ID or hostname; omit for chronological history across all devices' },
+        limit: { type: 'number', description: 'Max entries to return (default 50, max 200)' },
       },
     },
   },

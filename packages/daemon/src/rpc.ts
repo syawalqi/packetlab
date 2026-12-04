@@ -117,6 +117,12 @@ export function dispatchRpc(
       return ws.inspectDevice(dev);
     }
 
+    case 'get_cli_history':
+      return ws.getCliHistory({
+        device: typeof params.device === 'string' && params.device ? params.device : undefined,
+        limit: typeof params.limit === 'number' ? params.limit : undefined,
+      });
+
     case 'exec_cli': {
       const dev = params.device;
       const cmds = params.commands;

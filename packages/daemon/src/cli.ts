@@ -108,6 +108,11 @@ async function runBridge(args: string[]): Promise<void> {
     case 'inspect':
       result = await callDaemonUnix(socketPath, 'inspect_device', { device: rest[0] });
       break;
+    case 'history':
+      result = await callDaemonUnix(socketPath, 'get_cli_history', {
+        device: rest[0] && !rest[0].startsWith('--') ? rest[0] : undefined,
+      });
+      break;
     case 'apply': {
       const parsed = JSON.parse(rest[0] ?? '{}');
       const ops = Array.isArray(parsed) ? parsed : parsed.ops;

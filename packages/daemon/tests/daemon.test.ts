@@ -312,6 +312,27 @@ describe('Daemon Unix Bridge, Concurrency, Persistence, and Snapshot Isolation',
     const tInt = (await callDaemonUnix(sock, 'term_interrupt', { deviceId: 'r1' })) as { prompt: string };
     expect(tInt.prompt).toBe('R1#');
 
+    // Verify CLI history recorded human commands (and read_only exec_cli does NOT pollute history)
+    await callDaemonUnix(sock, 'term_line', { deviceId: 'r1', line: 'bogus_cmd' });
+    await callDaemonUnix(sock, 'exec_cli', { device: 'r1', commands: ['show arp'], read_only: true });
+
+    const hist = (await callDaemonUnix(sock, 'get_cli_history', { device: 'R1' })) as {
+      entries: Array<{ command: string; error: boolean; actor: string; promptBefore: string }>;
+    };
+    expect(hist.entries.map((e) => e.command)).toEqual(['enable', 'conf t', 'bogus_cmd']);
+    expect(hist.entries[2].error).toBe(true);
+    expect(hist.entries[2].actor).toBe('human');
+
+    const r1Det = (await callDaemonUnix(sock, 'inspect_device', { device: 'R1' })) as {
+      cliHistory: Array<{ command: string }>;
+    };
+    expect(r1Det.cliHistory).toHaveLength(3);
+
+    const allHist = (await callDaemonUnix(sock, 'get_cli_history', { limit: 10 })) as {
+      entries: Array<{ command: string }>;
+    };
+    expect(allHist.entries).toHaveLength(3);
+
     const snap = (await callDaemonUnix(sock, 'get_snapshot')) as { snapshot: { revision: number } };
     expect(snap.snapshot.revision).toBeGreaterThanOrEqual(2);
 
