@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=PacketLab
+Comment=Interactive CCNA Network Practice Simulator with AI Bridge
+Exec=/home/galih/.local/bin/packetlab
+Icon=packetlab
+Terminal=false
+Type=Application
+Categories=Development;Education;Network;
+StartupWMClass=dev.packetlab.App

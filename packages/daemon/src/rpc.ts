@@ -35,6 +35,42 @@ export function dispatchRpc(
     case 'ping':
       return { ok: true, revision: ws.revision, sessionId: ws.sessionId };
 
+    case 'get_snapshot':
+      return {
+        snapshot: ws.getSnapshot(),
+        labs: ws.listLabs(),
+      };
+
+    case 'term_open': {
+      const deviceId = String(params.deviceId ?? params.device ?? '');
+      if (!deviceId) throw new WorkspaceError('INVALID_PARAMS', 'deviceId is required');
+      const info = ws.getOrCreateTerminalSession(deviceId);
+      return { deviceId: info.device.id, prompt: info.prompt };
+    }
+
+    case 'term_line': {
+      const deviceId = String(params.deviceId ?? params.device ?? '');
+      const line = String(params.line ?? '');
+      if (!deviceId) throw new WorkspaceError('INVALID_PARAMS', 'deviceId is required');
+      const res = ws.handleTerminalLine(deviceId, line);
+      return { deviceId, ...res };
+    }
+
+    case 'term_complete': {
+      const deviceId = String(params.deviceId ?? params.device ?? '');
+      const input = String(params.input ?? '');
+      if (!deviceId) throw new WorkspaceError('INVALID_PARAMS', 'deviceId is required');
+      const res = ws.handleTerminalComplete(deviceId, input);
+      return { deviceId, ...res };
+    }
+
+    case 'term_interrupt': {
+      const deviceId = String(params.deviceId ?? params.device ?? '');
+      if (!deviceId) throw new WorkspaceError('INVALID_PARAMS', 'deviceId is required');
+      const res = ws.handleTerminalInterrupt(deviceId);
+      return { deviceId, ...res };
+    }
+
     case 'list_labs':
       return ws.listLabs();
 

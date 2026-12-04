@@ -134,5 +134,41 @@ describe('Stdio MCP Server Handshake and Tool Execution', () => {
     const gradeRes = (gradeCall.result as { structuredContent: { passed: boolean; percentage: number } }).structuredContent;
     expect(gradeRes.passed).toBe(true);
     expect(gradeRes.percentage).toBe(100);
+
+    // Exercise remaining MCP tools: list_labs, inspect_topology, inspect_device, exec_cli, save_lab, open_lab, and error handling
+    const listLabsCall = await rpc(8, 'tools/call', { name: 'list_labs', arguments: {} });
+    const labsRes = (listLabsCall.result as { structuredContent: { savedLabs: unknown[] } }).structuredContent;
+    expect(labsRes.savedLabs.length).toBeGreaterThanOrEqual(4);
+
+    const inspTopo = await rpc(9, 'tools/call', { name: 'inspect_topology', arguments: {} });
+    expect((inspTopo.result as { structuredContent: { devices: unknown[] } }).structuredContent.devices).toHaveLength(2);
+
+    const inspDev = await rpc(10, 'tools/call', { name: 'inspect_device', arguments: { device: 'PC1' } });
+    expect((inspDev.result as { structuredContent: { name: string } }).structuredContent.name).toBe('PC1');
+
+    const roExec = await rpc(11, 'tools/call', {
+      name: 'exec_cli',
+      arguments: { device: 'PC1', commands: ['ipconfig'], read_only: true },
+    });
+    expect((roExec.result as { structuredContent: { results: Array<{ output: string }> } }).structuredContent.results[0].output).toContain('10.1.1.1');
+
+    // Mutating command under read_only: true returns tool error
+    const roReject = await rpc(12, 'tools/call', {
+      name: 'exec_cli',
+      arguments: { device: 'PC1', commands: ['ip 1.2.3.4 255.255.255.0'], read_only: true },
+    });
+    expect((roReject.result as { isError?: boolean }).isError).toBe(true);
+
+    const savePath = path.join(dir, 'mcp-saved.pktlab.json');
+    await rpc(13, 'tools/call', { name: 'save_lab', arguments: { path: savePath } });
+    expect(fs.existsSync(savePath)).toBe(true);
+
+    await rpc(14, 'tools/call', { name: 'create_lab', arguments: { template: '01-vlans-and-trunking' } });
+    const afterTemplate = await rpc(15, 'tools/call', { name: 'inspect_topology', arguments: {} });
+    expect((afterTemplate.result as { structuredContent: { devices: unknown[] } }).structuredContent.devices).toHaveLength(6);
+
+    await rpc(16, 'tools/call', { name: 'open_lab', arguments: { path: savePath } });
+    const afterReopen = await rpc(17, 'tools/call', { name: 'inspect_topology', arguments: {} });
+    expect((afterReopen.result as { structuredContent: { devices: unknown[] } }).structuredContent.devices).toHaveLength(2);
   });
 });

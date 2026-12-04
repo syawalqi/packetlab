@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { callDaemonUnix, startDaemon, type RunningDaemon } from '../src/server';
@@ -255,5 +256,110 @@ describe('Daemon Unix Bridge, Concurrency, Persistence, and Snapshot Isolation',
     expect(r1AfterLive.arpTable.length).toBeGreaterThan(0);
     expect(sw1AfterLive.macTable.length).toBeGreaterThan(0);
     expect(pc1AfterLive.arpTable.length).toBeGreaterThan(0);
+  });
+
+  test('Unix socket subscribe stream pushes live events and term_* RPCs maintain IOS mode', async () => {
+    const dir = makeTempDir();
+    const sock = path.join(dir, 'daemon.sock');
+    const daemon = await startDaemon({ port: 0, socketPath: sock });
+    daemons.push(daemon);
+
+    // Connect a persistent Unix-socket subscriber
+    const events: Array<{ type: string; actor: string }> = [];
+    let gotInitial = false;
+    const subClient = net.createConnection({ path: sock });
+    let buf = '';
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('subscribe timeout')), 4000);
+      subClient.on('connect', () => {
+        subClient.write('{"id":1,"method":"subscribe","params":{}}\n');
+      });
+      subClient.on('data', (chunk) => {
+        buf += chunk.toString('utf8');
+        let nl: number;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const msg = JSON.parse(line) as { result?: { snapshot: unknown }; event?: { type: string; actor: string } };
+          if (msg.result?.snapshot) {
+            gotInitial = true;
+            clearTimeout(timer);
+            resolve();
+          } else if (msg.event) {
+            events.push({ type: msg.event.type, actor: msg.event.actor });
+          }
+        }
+      });
+    });
+    expect(gotInitial).toBe(true);
+
+    // Mutate topology + test terminal session RPCs
+    await callDaemonUnix(sock, 'edit_topology', {
+      ops: [{ op: 'add_device', id: 'r1', kind: 'router', name: 'R1', x: 100, y: 100 }],
+    });
+
+    const tOpen = (await callDaemonUnix(sock, 'term_open', { deviceId: 'r1' })) as { prompt: string };
+    expect(tOpen.prompt).toBe('R1>');
+
+    await callDaemonUnix(sock, 'term_line', { deviceId: 'r1', line: 'enable' });
+    const tConf = (await callDaemonUnix(sock, 'term_line', { deviceId: 'r1', line: 'conf t' })) as { prompt: string };
+    expect(tConf.prompt).toBe('R1(config)#');
+
+    const tComp = (await callDaemonUnix(sock, 'term_complete', { deviceId: 'r1', input: 'host' })) as { completed: string };
+    expect(tComp.completed).toBe('hostname ');
+
+    const tInt = (await callDaemonUnix(sock, 'term_interrupt', { deviceId: 'r1' })) as { prompt: string };
+    expect(tInt.prompt).toBe('R1#');
+
+    const snap = (await callDaemonUnix(sock, 'get_snapshot')) as { snapshot: { revision: number } };
+    expect(snap.snapshot.revision).toBeGreaterThanOrEqual(2);
+
+    // Give event loop a brief moment to flush subscription lines
+    await new Promise((r) => setTimeout(r, 40));
+    expect(events.some((e) => e.type === 'topology_changed')).toBe(true);
+    subClient.destroy();
+  });
+
+  test('Atomic edit_topology rolls back on mid-batch error and CONFLICT checks exec_cli/set_lab_task', async () => {
+    const dir = makeTempDir();
+    const sock = path.join(dir, 'daemon.sock');
+    const daemon = await startDaemon({ port: 0, socketPath: sock });
+    daemons.push(daemon);
+
+    const c = (await callDaemonUnix(sock, 'create_lab', { name: 'Atomic Test' })) as { revision: number };
+    const rev = c.revision;
+
+    // Mid-batch failure: add_device succeeds on staging clone, then bogus connect fails -> live state unchanged!
+    await expect(
+      callDaemonUnix(sock, 'edit_topology', {
+        ops: [
+          { op: 'add_device', id: 'r99', kind: 'router', name: 'R99' },
+          { op: 'connect', fromDevice: 'r99', fromPort: 'Gi0/0', toDevice: 'missing', toPort: 'Gi0/0' },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const topo = (await callDaemonUnix(sock, 'inspect_topology')) as { revision: number; devices: unknown[] };
+    expect(topo.revision).toBe(rev);
+    expect(topo.devices).toHaveLength(0);
+
+    await callDaemonUnix(sock, 'edit_topology', {
+      ops: [{ op: 'add_device', id: 'r1', kind: 'router', name: 'R1' }],
+    });
+    await expect(
+      callDaemonUnix(sock, 'exec_cli', {
+        device: 'R1',
+        commands: ['hostname R1_NEW'],
+        expected_revision: rev,
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    await expect(
+      callDaemonUnix(sock, 'set_lab_task', {
+        expected_revision: rev,
+        labTask: { title: 'X', description: 'Y', objectives: [], hints: [], checks: [] },
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 });

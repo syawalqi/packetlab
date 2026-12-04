@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+REPO_ROOT="/home/galih/Projects/Tools/packetlab"
+NATIVE_BIN="$REPO_ROOT/packages/native/build/packetlab-ui"
+
 # Resolve Bun even when launched by an MCP host with a minimal PATH
-BUN_BIN=""
-if command -v bun >/dev/null 2>&1; then
-  BUN_BIN="$(command -v bun)"
-else
+resolve_bun() {
+  if command -v bun >/dev/null 2>&1; then
+    command -v bun
+    return 0
+  fi
   for candidate in \
     "/home/galih/.local/share/mise/installs/bun/latest/bin/bun" \
     "/home/galih/.local/share/mise/shims/bun" \
@@ -13,15 +17,37 @@ else
     "/usr/local/bin/bun"
   do
     if [ -x "$candidate" ]; then
-      BUN_BIN="$candidate"
-      break
+      echo "$candidate"
+      return 0
     fi
   done
+  return 1
+}
+
+CMD="${1:-}"
+if [ "$CMD" = "mcp" ] || [ "$CMD" = "bridge" ] || [ "$CMD" = "serve" ]; then
+  BUN_BIN="$(resolve_bun || true)"
+  if [ -z "$BUN_BIN" ]; then
+    echo "packetlab: unable to locate bun runtime" >&2
+    exit 127
+  fi
+  exec "$BUN_BIN" "$REPO_ROOT/packages/daemon/src/cli.ts" "$@"
 fi
 
-if [ -z "$BUN_BIN" ]; then
-  echo "packetlab: unable to locate bun runtime" >&2
-  exit 127
+if [ "$CMD" = "--web" ]; then
+  shift
+  BUN_BIN="$(resolve_bun || true)"
+  if [ -z "$BUN_BIN" ]; then
+    echo "packetlab: unable to locate bun runtime" >&2
+    exit 127
+  fi
+  exec "$BUN_BIN" "$REPO_ROOT/packages/daemon/src/cli.ts" serve "$@"
 fi
 
-exec "$BUN_BIN" "/home/galih/Projects/Tools/packetlab/packages/daemon/src/cli.ts" "$@"
+# Default: launch native C23 + GTK 4 desktop application
+if [ -x "$NATIVE_BIN" ]; then
+  exec "$NATIVE_BIN" "$@"
+fi
+
+echo "packetlab: native UI not built at $NATIVE_BIN (run: make -C $REPO_ROOT/packages/native)" >&2
+exit 1

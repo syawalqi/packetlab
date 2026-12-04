@@ -1031,7 +1031,7 @@ function handleInterfaceConfig(
       }
       const dot1q = args[1]?.toLowerCase() ?? '';
       const vid = Number(args[2]);
-      if (!dot1q.startsWith('dot1q') || !Number.isInteger(vid) || vid < 1 || vid > 4094) {
+      if (!dot1q || !'dot1q'.startsWith(dot1q) || !Number.isInteger(vid) || vid < 1 || vid > 4094) {
         return { output: '% Usage: encapsulation dot1Q <vlan-id>', mutated: false, error: true };
       }
       sub.dot1qVlan = vid;

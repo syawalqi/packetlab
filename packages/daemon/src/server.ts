@@ -275,9 +275,23 @@ export async function startDaemon(opts: DaemonOptions = {}): Promise<RunningDaem
   });
 
   // Start Unix domain socket JSON-RPC server (0600 permissions)
+  const unixClients = new Set<net.Socket>();
   const unixSocketServer = net.createServer((conn) => {
+    unixClients.add(conn);
     let buffer = '';
+    let unsubConn: (() => void) | null = null;
+
+    const cleanup = () => {
+      unixClients.delete(conn);
+      if (unsubConn) {
+        unsubConn();
+        unsubConn = null;
+      }
+    };
+
     conn.setEncoding('utf8');
+    conn.on('close', cleanup);
+    conn.on('error', cleanup);
     conn.on('data', (chunk: string) => {
       buffer += chunk;
       let nlIdx: number;
@@ -288,14 +302,33 @@ export async function startDaemon(opts: DaemonOptions = {}): Promise<RunningDaem
         let resp: RpcResponse;
         try {
           const req = JSON.parse(line) as RpcRequest;
-          resp = handleRpcMessage(workspace, req);
+          if (req.method === 'subscribe') {
+            if (!unsubConn) {
+              unsubConn = workspace.subscribe((ev) => {
+                if (!conn.destroyed) {
+                  conn.write(`${JSON.stringify({ event: ev })}\n`);
+                }
+              });
+            }
+            resp = {
+              id: req.id ?? null,
+              result: {
+                snapshot: workspace.getSnapshot(),
+                labs: workspace.listLabs(),
+              },
+            };
+          } else {
+            resp = handleRpcMessage(workspace, req);
+          }
         } catch {
           resp = {
             id: null,
             error: { code: 'PARSE_ERROR', message: 'Invalid JSON request' },
           };
         }
-        conn.write(`${JSON.stringify(resp)}\n`);
+        if (!conn.destroyed) {
+          conn.write(`${JSON.stringify(resp)}\n`);
+        }
       }
     });
   });
@@ -326,6 +359,14 @@ export async function startDaemon(opts: DaemonOptions = {}): Promise<RunningDaem
     }
     wsClients.clear();
     httpServer.stop(true);
+    for (const c of unixClients) {
+      try {
+        c.destroy();
+      } catch {
+        // ignore
+      }
+    }
+    unixClients.clear();
     await new Promise<void>((resolve) => {
       unixSocketServer.close(() => resolve());
     });
