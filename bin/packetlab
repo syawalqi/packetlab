@@ -44,8 +44,9 @@ if [ "$CMD" = "--web" ]; then
   exec "$BUN_BIN" "$REPO_ROOT/packages/daemon/src/cli.ts" serve "$@"
 fi
 
-# Default: launch native C23 + GTK 4 desktop application
+# Default: launch native C23 + GTK 4 desktop application (Cairo renderer by default for lowest RAM/0 VRAM)
 if [ -x "$NATIVE_BIN" ]; then
+  export GSK_RENDERER="${GSK_RENDERER:-cairo}"
   exec "$NATIVE_BIN" "$@"
 fi
 
