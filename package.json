@@ -1,0 +1,20 @@
+{
+  "name": "packetlab",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test packages/sim packages/daemon",
+    "test:sim": "bun test packages/sim",
+    "test:daemon": "bun test packages/daemon",
+    "typecheck": "tsc --noEmit -p packages/sim/tsconfig.json && tsc --noEmit -p packages/daemon/tsconfig.json && tsc --noEmit -p packages/web/tsconfig.json",
+    "build:web": "bun --filter @packetlab/web build",
+    "build": "bun run build:web"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}

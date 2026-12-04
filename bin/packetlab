@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve Bun even when launched by an MCP host with a minimal PATH
+BUN_BIN=""
+if command -v bun >/dev/null 2>&1; then
+  BUN_BIN="$(command -v bun)"
+else
+  for candidate in \
+    "/home/galih/.local/share/mise/installs/bun/latest/bin/bun" \
+    "/home/galih/.local/share/mise/shims/bun" \
+    "${HOME:-/home/galih}/.bun/bin/bun" \
+    "/usr/local/bin/bun"
+  do
+    if [ -x "$candidate" ]; then
+      BUN_BIN="$candidate"
+      break
+    fi
+  done
+fi
+
+if [ -z "$BUN_BIN" ]; then
+  echo "packetlab: unable to locate bun runtime" >&2
+  exit 127
+fi
+
+exec "$BUN_BIN" "/home/galih/Projects/Tools/packetlab/packages/daemon/src/cli.ts" "$@"

@@ -1,0 +1,758 @@
+{
+  "format": "packetlab-v1",
+  "topology": {
+    "version": 1,
+    "id": "01-vlans-and-trunking",
+    "name": "01 — VLANs & 802.1Q Trunking",
+    "devices": {
+      "sw1": {
+        "id": "sw1",
+        "name": "SW1",
+        "kind": "switch",
+        "x": 220,
+        "y": 140,
+        "interfaces": {
+          "FastEthernet0/1": {
+            "name": "FastEthernet0/1",
+            "mac": "02:2d:b3:97:41:18",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/2": {
+            "name": "FastEthernet0/2",
+            "mac": "02:2d:b5:2a:68:63",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/3": {
+            "name": "FastEthernet0/3",
+            "mac": "02:2d:b6:bd:5c:2e",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/4": {
+            "name": "FastEthernet0/4",
+            "mac": "02:2d:ab:b8:c9:21",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/5": {
+            "name": "FastEthernet0/5",
+            "mac": "02:2d:ad:4b:1b:ec",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/6": {
+            "name": "FastEthernet0/6",
+            "mac": "02:2d:ae:de:87:07",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/7": {
+            "name": "FastEthernet0/7",
+            "mac": "02:2d:b0:71:21:42",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/8": {
+            "name": "FastEthernet0/8",
+            "mac": "02:2d:a5:6c:54:c5",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "GigabitEthernet0/1": {
+            "name": "GigabitEthernet0/1",
+            "mac": "02:0f:48:80:90:d9",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "GigabitEthernet0/2": {
+            "name": "GigabitEthernet0/2",
+            "mac": "02:0f:4d:39:39:da",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          }
+        },
+        "vlans": {
+          "1": {
+            "id": 1,
+            "name": "default"
+          }
+        },
+        "svis": {
+          "1": {
+            "vlanId": 1,
+            "name": "Vlan1",
+            "adminUp": false,
+            "mac": "02:87:02:34:20:1d"
+          }
+        },
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      },
+      "sw2": {
+        "id": "sw2",
+        "name": "SW2",
+        "kind": "switch",
+        "x": 480,
+        "y": 140,
+        "interfaces": {
+          "FastEthernet0/1": {
+            "name": "FastEthernet0/1",
+            "mac": "02:7c:ab:16:f9:6f",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/2": {
+            "name": "FastEthernet0/2",
+            "mac": "02:7c:a9:83:60:14",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/3": {
+            "name": "FastEthernet0/3",
+            "mac": "02:7c:a7:f0:c9:e9",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/4": {
+            "name": "FastEthernet0/4",
+            "mac": "02:7c:b2:f5:6e:36",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/5": {
+            "name": "FastEthernet0/5",
+            "mac": "02:7c:b1:62:60:8b",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/6": {
+            "name": "FastEthernet0/6",
+            "mac": "02:7c:af:cf:97:e0",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/7": {
+            "name": "FastEthernet0/7",
+            "mac": "02:7c:ae:3c:b5:75",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "FastEthernet0/8": {
+            "name": "FastEthernet0/8",
+            "mac": "02:7c:b9:41:49:f2",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "GigabitEthernet0/1": {
+            "name": "GigabitEthernet0/1",
+            "mac": "02:86:55:e3:f2:74",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          },
+          "GigabitEthernet0/2": {
+            "name": "GigabitEthernet0/2",
+            "mac": "02:86:57:76:77:4f",
+            "adminUp": true,
+            "subinterfaces": {},
+            "switchport": {
+              "mode": "access",
+              "accessVlan": 1,
+              "trunkAllowedVlans": "all",
+              "nativeVlan": 1
+            },
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": []
+          }
+        },
+        "vlans": {
+          "1": {
+            "id": 1,
+            "name": "default"
+          }
+        },
+        "svis": {
+          "1": {
+            "vlanId": 1,
+            "name": "Vlan1",
+            "adminUp": false,
+            "mac": "02:d4:5f:cd:57:9e"
+          }
+        },
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      },
+      "pc1": {
+        "id": "pc1",
+        "name": "PC1",
+        "kind": "pc",
+        "x": 120,
+        "y": 300,
+        "interfaces": {
+          "eth0": {
+            "name": "eth0",
+            "mac": "02:f0:73:16:51:6f",
+            "adminUp": true,
+            "subinterfaces": {},
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": [],
+            "ipv4": {
+              "address": "192.168.10.11",
+              "mask": "255.255.255.0"
+            },
+            "dhcpClient": false
+          }
+        },
+        "vlans": {},
+        "svis": {},
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      },
+      "pc2": {
+        "id": "pc2",
+        "name": "PC2",
+        "kind": "pc",
+        "x": 300,
+        "y": 300,
+        "interfaces": {
+          "eth0": {
+            "name": "eth0",
+            "mac": "02:1b:0f:69:db:ea",
+            "adminUp": true,
+            "subinterfaces": {},
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": [],
+            "ipv4": {
+              "address": "192.168.10.21",
+              "mask": "255.255.255.0"
+            },
+            "dhcpClient": false
+          }
+        },
+        "vlans": {},
+        "svis": {},
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      },
+      "pc3": {
+        "id": "pc3",
+        "name": "PC3",
+        "kind": "pc",
+        "x": 400,
+        "y": 300,
+        "interfaces": {
+          "eth0": {
+            "name": "eth0",
+            "mac": "02:d1:d4:0c:6d:e5",
+            "adminUp": true,
+            "subinterfaces": {},
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": [],
+            "ipv4": {
+              "address": "192.168.10.12",
+              "mask": "255.255.255.0"
+            },
+            "dhcpClient": false
+          }
+        },
+        "vlans": {},
+        "svis": {},
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      },
+      "pc4": {
+        "id": "pc4",
+        "name": "PC4",
+        "kind": "pc",
+        "x": 580,
+        "y": 300,
+        "interfaces": {
+          "eth0": {
+            "name": "eth0",
+            "mac": "02:e5:23:af:6e:40",
+            "adminUp": true,
+            "subinterfaces": {},
+            "ospf": {
+              "networkType": "broadcast",
+              "priority": 1,
+              "cost": 1
+            },
+            "helperAddresses": [],
+            "ipv4": {
+              "address": "192.168.10.22",
+              "mask": "255.255.255.0"
+            },
+            "dhcpClient": false
+          }
+        },
+        "vlans": {},
+        "svis": {},
+        "macTable": [],
+        "arpTable": [],
+        "staticRoutes": [],
+        "ospfNeighbors": [],
+        "ospfLsdb": {},
+        "ospfRoutes": [],
+        "dhcpPools": {},
+        "dhcpExcluded": [],
+        "dhcpLeases": [],
+        "startupConfig": ""
+      }
+    },
+    "links": [
+      {
+        "id": "l-trunk",
+        "aDeviceId": "sw1",
+        "aPort": "GigabitEthernet0/1",
+        "bDeviceId": "sw2",
+        "bPort": "GigabitEthernet0/1"
+      },
+      {
+        "id": "l-pc1",
+        "aDeviceId": "pc1",
+        "aPort": "eth0",
+        "bDeviceId": "sw1",
+        "bPort": "FastEthernet0/1"
+      },
+      {
+        "id": "l-pc2",
+        "aDeviceId": "pc2",
+        "aPort": "eth0",
+        "bDeviceId": "sw1",
+        "bPort": "FastEthernet0/2"
+      },
+      {
+        "id": "l-pc3",
+        "aDeviceId": "pc3",
+        "aPort": "eth0",
+        "bDeviceId": "sw2",
+        "bPort": "FastEthernet0/1"
+      },
+      {
+        "id": "l-pc4",
+        "aDeviceId": "pc4",
+        "aPort": "eth0",
+        "bDeviceId": "sw2",
+        "bPort": "FastEthernet0/2"
+      }
+    ],
+    "labTask": {
+      "title": "01 — VLANs & 802.1Q Trunking",
+      "description": "All four PCs are addressed on 192.168.10.0/24. Segment them into VLAN 10 (SALES: PC1, PC3) and VLAN 20 (ENG: PC2, PC4), and configure an 802.1Q trunk between SW1 and SW2.",
+      "objectives": [
+        "Create VLAN 10 (SALES) and VLAN 20 (ENG) on both SW1 and SW2",
+        "Assign Fa0/1 to access VLAN 10 and Fa0/2 to access VLAN 20 on both switches",
+        "Configure Gi0/1 on both SW1 and SW2 as an 802.1Q trunk allowing VLANs 10 and 20",
+        "Verify same-VLAN connectivity across the trunk for both VLAN 10 and VLAN 20, and confirm cross-VLAN isolation"
+      ],
+      "hints": [
+        "On each switch: vlan 10 -> name SALES; vlan 20 -> name ENG",
+        "On access ports: switchport mode access -> switchport access vlan <10|20>",
+        "On trunk ports (Gi0/1): switchport mode trunk -> switchport trunk allowed vlan 10,20"
+      ],
+      "checks": [
+        {
+          "id": "sw1-v10",
+          "description": "SW1 has VLAN 10",
+          "type": "vlan_exists",
+          "device": "SW1",
+          "vlanId": 10
+        },
+        {
+          "id": "sw1-v20",
+          "description": "SW1 has VLAN 20",
+          "type": "vlan_exists",
+          "device": "SW1",
+          "vlanId": 20
+        },
+        {
+          "id": "sw2-v10",
+          "description": "SW2 has VLAN 10",
+          "type": "vlan_exists",
+          "device": "SW2",
+          "vlanId": 10
+        },
+        {
+          "id": "sw2-v20",
+          "description": "SW2 has VLAN 20",
+          "type": "vlan_exists",
+          "device": "SW2",
+          "vlanId": 20
+        },
+        {
+          "id": "sw1-fa1",
+          "description": "SW1 Fa0/1 is access VLAN 10",
+          "type": "port_mode",
+          "device": "SW1",
+          "port": "FastEthernet0/1",
+          "mode": "access",
+          "accessVlan": 10
+        },
+        {
+          "id": "sw1-fa2",
+          "description": "SW1 Fa0/2 is access VLAN 20",
+          "type": "port_mode",
+          "device": "SW1",
+          "port": "FastEthernet0/2",
+          "mode": "access",
+          "accessVlan": 20
+        },
+        {
+          "id": "sw2-fa1",
+          "description": "SW2 Fa0/1 is access VLAN 10",
+          "type": "port_mode",
+          "device": "SW2",
+          "port": "FastEthernet0/1",
+          "mode": "access",
+          "accessVlan": 10
+        },
+        {
+          "id": "sw2-fa2",
+          "description": "SW2 Fa0/2 is access VLAN 20",
+          "type": "port_mode",
+          "device": "SW2",
+          "port": "FastEthernet0/2",
+          "mode": "access",
+          "accessVlan": 20
+        },
+        {
+          "id": "sw1-trk",
+          "description": "SW1 Gi0/1 is trunk allowing 10,20",
+          "type": "port_mode",
+          "device": "SW1",
+          "port": "GigabitEthernet0/1",
+          "mode": "trunk",
+          "allowedVlansContains": [
+            10,
+            20
+          ]
+        },
+        {
+          "id": "sw2-trk",
+          "description": "SW2 Gi0/1 is trunk allowing 10,20",
+          "type": "port_mode",
+          "device": "SW2",
+          "port": "GigabitEthernet0/1",
+          "mode": "trunk",
+          "allowedVlansContains": [
+            10,
+            20
+          ]
+        },
+        {
+          "id": "ping-v10",
+          "description": "VLAN 10: PC1 pings PC3 across trunk",
+          "type": "ping_succeeds",
+          "fromDevice": "PC1",
+          "targetIp": "192.168.10.12"
+        },
+        {
+          "id": "ping-v20",
+          "description": "VLAN 20: PC2 pings PC4 across trunk",
+          "type": "ping_succeeds",
+          "fromDevice": "PC2",
+          "targetIp": "192.168.10.22"
+        },
+        {
+          "id": "iso-local",
+          "description": "Cross-VLAN isolation: PC1 cannot ping PC2",
+          "type": "ping_fails",
+          "fromDevice": "PC1",
+          "targetIp": "192.168.10.21"
+        },
+        {
+          "id": "iso-remote",
+          "description": "Cross-VLAN isolation: PC1 cannot ping PC4",
+          "type": "ping_fails",
+          "fromDevice": "PC1",
+          "targetIp": "192.168.10.22"
+        }
+      ]
+    }
+  }
+}
